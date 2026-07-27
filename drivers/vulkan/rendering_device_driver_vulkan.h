@@ -95,6 +95,17 @@ class RenderingDeviceDriverVulkan : public RenderingDeviceDriver {
 		bool storage_input_output_16 = false;
 	};
 
+	struct ShaderAtomicFloatCapabilities {
+		bool buffer_float32_atomics_is_supported = false;
+		bool buffer_float32_atomic_add_is_supported = false;
+		bool shared_float32_atomics_is_supported = false;
+		bool shared_float32_atomic_add_is_supported = false;
+		bool image_float32_atomics_is_supported = false;
+		bool image_float32_atomic_add_is_supported = false;
+
+		bool any_is_supported() const;
+	};
+
 	struct AccelerationStructureCapabilities {
 		bool acceleration_structure_support = false;
 		uint32_t min_acceleration_structure_scratch_offset_alignment = 0;
@@ -158,6 +169,7 @@ class RenderingDeviceDriverVulkan : public RenderingDeviceDriver {
 	FragmentDensityMapCapabilities fdm_capabilities;
 	ShaderCapabilities shader_capabilities;
 	StorageBufferCapabilities storage_buffer_capabilities;
+	ShaderAtomicFloatCapabilities shader_atomic_float_capabilities;
 	RenderingShaderContainerFormatVulkan shader_container_format;
 	bool buffer_device_address_support = false;
 	bool vulkan_memory_model_support = false;
