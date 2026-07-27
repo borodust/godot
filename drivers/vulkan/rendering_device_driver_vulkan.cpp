@@ -560,6 +560,12 @@ String RenderingDeviceDriverVulkan::SubgroupCapabilities::supported_operations_d
 	return res.substr(2); // Remove first ", ".
 }
 
+bool RenderingDeviceDriverVulkan::ShaderAtomicFloatCapabilities::any_is_supported() const {
+	return buffer_float32_atomics_is_supported || buffer_float32_atomic_add_is_supported ||
+			shared_float32_atomics_is_supported || shared_float32_atomic_add_is_supported ||
+			image_float32_atomics_is_supported || image_float32_atomic_add_is_supported;
+}
+
 /*****************/
 /**** GENERIC ****/
 /*****************/
@@ -601,6 +607,7 @@ Error RenderingDeviceDriverVulkan::_initialize_device_extensions() {
 	_register_requested_device_extension(VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME, false);
 	_register_requested_device_extension(VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME, false);
 	_register_requested_device_extension(VK_NV_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME, false);
+	_register_requested_device_extension(VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME, false);
 
 	// We don't actually use this extension, but some runtime components on some platforms
 	// can and will fill the validation layers with useless info otherwise if not enabled.
@@ -942,6 +949,7 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 		VkPhysicalDeviceRayQueryFeaturesKHR ray_query_features = {};
 		VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR barycentric_features = {};
 		VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR compute_derivatives_features = {};
+		VkPhysicalDeviceShaderAtomicFloatFeaturesEXT shader_atomic_float_features = {};
 
 		const bool use_1_2_features = physical_device_properties.apiVersion >= VK_API_VERSION_1_2;
 		if (use_1_2_features) {
@@ -1052,6 +1060,12 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 			next_features = &compute_derivatives_features;
 		}
 
+		if (enabled_device_extension_names.has(VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME)) {
+			shader_atomic_float_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_FEATURES_EXT;
+			shader_atomic_float_features.pNext = next_features;
+			next_features = &shader_atomic_float_features;
+		}
+
 		VkPhysicalDeviceFeatures2 device_features_2 = {};
 		device_features_2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
 		device_features_2.pNext = next_features;
@@ -1152,6 +1166,15 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 		if (enabled_device_extension_names.has(VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME) || enabled_device_extension_names.has(VK_NV_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME)) {
 			compute_shader_derivative_group_quads_support = compute_derivatives_features.computeDerivativeGroupQuads;
 			compute_shader_derivative_group_linear_support = compute_derivatives_features.computeDerivativeGroupLinear;
+		}
+
+		if (enabled_device_extension_names.has(VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME)) {
+			shader_atomic_float_capabilities.buffer_float32_atomics_is_supported = shader_atomic_float_features.shaderBufferFloat32Atomics;
+			shader_atomic_float_capabilities.buffer_float32_atomic_add_is_supported = shader_atomic_float_features.shaderBufferFloat32AtomicAdd;
+			shader_atomic_float_capabilities.shared_float32_atomics_is_supported = shader_atomic_float_features.shaderSharedFloat32Atomics;
+			shader_atomic_float_capabilities.shared_float32_atomic_add_is_supported = shader_atomic_float_features.shaderSharedFloat32AtomicAdd;
+			shader_atomic_float_capabilities.image_float32_atomics_is_supported = shader_atomic_float_features.shaderImageFloat32Atomics;
+			shader_atomic_float_capabilities.image_float32_atomic_add_is_supported = shader_atomic_float_features.shaderImageFloat32AtomicAdd;
 		}
 	}
 
@@ -1524,6 +1547,19 @@ Error RenderingDeviceDriverVulkan::_initialize_device(const LocalVector<VkDevice
 		compute_derivatives_features.computeDerivativeGroupQuads = compute_shader_derivative_group_quads_support;
 		compute_derivatives_features.computeDerivativeGroupLinear = compute_shader_derivative_group_linear_support;
 		create_info_next = &compute_derivatives_features;
+	}
+
+	VkPhysicalDeviceShaderAtomicFloatFeaturesEXT shader_atomic_float_features = {};
+	if (shader_atomic_float_capabilities.any_is_supported()) {
+		shader_atomic_float_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_FEATURES_EXT;
+		shader_atomic_float_features.pNext = create_info_next;
+		shader_atomic_float_features.shaderBufferFloat32Atomics = shader_atomic_float_capabilities.buffer_float32_atomics_is_supported;
+		shader_atomic_float_features.shaderBufferFloat32AtomicAdd = shader_atomic_float_capabilities.buffer_float32_atomic_add_is_supported;
+		shader_atomic_float_features.shaderSharedFloat32Atomics = shader_atomic_float_capabilities.shared_float32_atomics_is_supported;
+		shader_atomic_float_features.shaderSharedFloat32AtomicAdd = shader_atomic_float_capabilities.shared_float32_atomic_add_is_supported;
+		shader_atomic_float_features.shaderImageFloat32Atomics = shader_atomic_float_capabilities.image_float32_atomics_is_supported;
+		shader_atomic_float_features.shaderImageFloat32AtomicAdd = shader_atomic_float_capabilities.image_float32_atomic_add_is_supported;
+		create_info_next = &shader_atomic_float_features;
 	}
 
 	VkPhysicalDeviceVulkan11Features vulkan_1_1_features = {};
