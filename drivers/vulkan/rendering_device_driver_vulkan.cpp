@@ -7501,6 +7501,18 @@ bool RenderingDeviceDriverVulkan::has_feature(Features p_feature) {
 #else
 			return context_driver->is_colorspace_supported();
 #endif // defined(WINDOWS_ENABLED)
+		case SUPPORTS_BUFFER_FLOAT32_ATOMICS:
+			return shader_atomic_float_capabilities.buffer_float32_atomics_is_supported;
+		case SUPPORTS_BUFFER_FLOAT32_ATOMIC_ADD:
+			return shader_atomic_float_capabilities.buffer_float32_atomic_add_is_supported;
+		case SUPPORTS_SHARED_FLOAT32_ATOMICS:
+			return shader_atomic_float_capabilities.shared_float32_atomics_is_supported;
+		case SUPPORTS_SHARED_FLOAT32_ATOMIC_ADD:
+			return shader_atomic_float_capabilities.shared_float32_atomic_add_is_supported;
+		case SUPPORTS_IMAGE_FLOAT32_ATOMICS:
+			return shader_atomic_float_capabilities.image_float32_atomics_is_supported;
+		case SUPPORTS_IMAGE_FLOAT32_ATOMIC_ADD:
+			return shader_atomic_float_capabilities.image_float32_atomic_add_is_supported;
 		default:
 			return false;
 	}
