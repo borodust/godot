@@ -2857,8 +2857,28 @@
 		<constant name="SUPPORTS_HDR_OUTPUT" value="13" enum="Features">
 			Support for high dynamic range (HDR) output.
 		</constant>
+
 		<constant name="SUPPORTS_RASTERIZATION_RATE_MAP" value="14" enum="Features">
 			Support for rasterization rate maps. The current implementation targets Metal on Apple platforms. This allows for foveated rendering, which is used by the visionOS XR module.
+		</constant>
+
+		<constant name="SUPPORTS_BUFFER_FLOAT32_ATOMICS" value="14" enum="Features">
+			Support for 32-bit float atomic operations (load, store, exchange) on storage buffers, as enabled through [code]VK_EXT_shader_atomic_float[/code] when the device supports them.
+		</constant>
+		<constant name="SUPPORTS_BUFFER_FLOAT32_ATOMIC_ADD" value="15" enum="Features">
+			Support for 32-bit float atomic add on storage buffers, as enabled through [code]VK_EXT_shader_atomic_float[/code] when the device supports it.
+		</constant>
+		<constant name="SUPPORTS_SHARED_FLOAT32_ATOMICS" value="16" enum="Features">
+			Support for 32-bit float atomic operations (load, store, exchange) on workgroup-shared memory, as enabled through [code]VK_EXT_shader_atomic_float[/code] when the device supports them.
+		</constant>
+		<constant name="SUPPORTS_SHARED_FLOAT32_ATOMIC_ADD" value="17" enum="Features">
+			Support for 32-bit float atomic add on workgroup-shared memory, as enabled through [code]VK_EXT_shader_atomic_float[/code] when the device supports it.
+		</constant>
+		<constant name="SUPPORTS_IMAGE_FLOAT32_ATOMICS" value="18" enum="Features">
+			Support for 32-bit float atomic operations (load, store, exchange) on storage images, as enabled through [code]VK_EXT_shader_atomic_float[/code] when the device supports them.
+		</constant>
+		<constant name="SUPPORTS_IMAGE_FLOAT32_ATOMIC_ADD" value="19" enum="Features">
+			Support for 32-bit float atomic add on storage images, as enabled through [code]VK_EXT_shader_atomic_float[/code] when the device supports it.
 		</constant>
 		<constant name="LIMIT_MAX_BOUND_UNIFORM_SETS" value="0" enum="Limit">
 			Maximum number of uniform sets that can be bound at a given time.
