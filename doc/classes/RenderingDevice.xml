@@ -2880,6 +2880,18 @@
 		<constant name="SUPPORTS_IMAGE_FLOAT32_ATOMIC_ADD" value="19" enum="Features">
 			Support for 32-bit float atomic add on storage images, as enabled through [code]VK_EXT_shader_atomic_float[/code] when the device supports it.
 		</constant>
+		<constant name="SUPPORTS_SHADER_SUBGROUP_BASIC" value="20" enum="Features">
+			Support for basic subgroup operations, as reported by [code]GL_KHR_shader_subgroup_basic[/code] when the device supports it.
+		</constant>
+		<constant name="SUPPORTS_SHADER_SUBGROUP_VOTE" value="21" enum="Features">
+			Support for subgroup vote operations, as reported by [code]GL_KHR_shader_subgroup_vote[/code] when the device supports it.
+		</constant>
+		<constant name="SUPPORTS_SHADER_SUBGROUP_ARITHMETIC" value="22" enum="Features">
+			Support for subgroup arithmetic operations, as reported by [code]GL_KHR_shader_subgroup_arithmetic[/code] when the device supports it.
+		</constant>
+		<constant name="SUPPORTS_SHADER_SUBGROUP_BALLOT" value="23" enum="Features">
+			Support for subgroup ballot operations, as reported by [code]GL_KHR_shader_subgroup_ballot[/code] when the device supports it.
+		</constant>
 		<constant name="LIMIT_MAX_BOUND_UNIFORM_SETS" value="0" enum="Limit">
 			Maximum number of uniform sets that can be bound at a given time.
 		</constant>

@@ -7610,6 +7610,14 @@ bool RenderingDeviceDriverVulkan::has_feature(Features p_feature) {
 			return shader_atomic_float_capabilities.image_float32_atomics_is_supported;
 		case SUPPORTS_IMAGE_FLOAT32_ATOMIC_ADD:
 			return shader_atomic_float_capabilities.image_float32_atomic_add_is_supported;
+		case SUPPORTS_SHADER_SUBGROUP_BASIC:
+			return (subgroup_capabilities.supported_operations & VK_SUBGROUP_FEATURE_BASIC_BIT);
+		case SUPPORTS_SHADER_SUBGROUP_VOTE:
+			return (subgroup_capabilities.supported_operations & VK_SUBGROUP_FEATURE_VOTE_BIT);
+		case SUPPORTS_SHADER_SUBGROUP_ARITHMETIC:
+			return (subgroup_capabilities.supported_operations & VK_SUBGROUP_FEATURE_ARITHMETIC_BIT);
+		case SUPPORTS_SHADER_SUBGROUP_BALLOT:
+			return (subgroup_capabilities.supported_operations & VK_SUBGROUP_FEATURE_BALLOT_BIT);
 		default:
 			return false;
 	}
