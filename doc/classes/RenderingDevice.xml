@@ -2892,6 +2892,9 @@
 		<constant name="SUPPORTS_SHADER_SUBGROUP_BALLOT" value="23" enum="Features">
 			Support for subgroup ballot operations, as reported by [code]GL_KHR_shader_subgroup_ballot[/code] when the device supports it.
 		</constant>
+		<constant name="SUPPORTS_SHADER_MAXIMAL_RECONVERGENCE" value="24" enum="Features">
+			Support for maximal reconvergence of shader invocations, as enabled through [code]VK_KHR_shader_maximal_reconvergence[/code] when the device supports it.
+		</constant>
 		<constant name="LIMIT_MAX_BOUND_UNIFORM_SETS" value="0" enum="Limit">
 			Maximum number of uniform sets that can be bound at a given time.
 		</constant>

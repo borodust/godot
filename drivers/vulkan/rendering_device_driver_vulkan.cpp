@@ -608,6 +608,7 @@ Error RenderingDeviceDriverVulkan::_initialize_device_extensions() {
 	_register_requested_device_extension(VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME, false);
 	_register_requested_device_extension(VK_NV_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME, false);
 	_register_requested_device_extension(VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME, false);
+	_register_requested_device_extension(VK_KHR_SHADER_MAXIMAL_RECONVERGENCE_EXTENSION_NAME, false);
 
 	// We don't actually use this extension, but some runtime components on some platforms
 	// can and will fill the validation layers with useless info otherwise if not enabled.
@@ -950,6 +951,7 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 		VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR barycentric_features = {};
 		VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR compute_derivatives_features = {};
 		VkPhysicalDeviceShaderAtomicFloatFeaturesEXT shader_atomic_float_features = {};
+		VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR maximal_reconvergence_features = {};
 
 		const bool use_1_2_features = physical_device_properties.apiVersion >= VK_API_VERSION_1_2;
 		if (use_1_2_features) {
@@ -1066,6 +1068,12 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 			next_features = &shader_atomic_float_features;
 		}
 
+		if (enabled_device_extension_names.has(VK_KHR_SHADER_MAXIMAL_RECONVERGENCE_EXTENSION_NAME)) {
+			maximal_reconvergence_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR;
+			maximal_reconvergence_features.pNext = next_features;
+			next_features = &maximal_reconvergence_features;
+		}
+
 		VkPhysicalDeviceFeatures2 device_features_2 = {};
 		device_features_2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
 		device_features_2.pNext = next_features;
@@ -1175,6 +1183,10 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 			shader_atomic_float_capabilities.shared_float32_atomic_add_is_supported = shader_atomic_float_features.shaderSharedFloat32AtomicAdd;
 			shader_atomic_float_capabilities.image_float32_atomics_is_supported = shader_atomic_float_features.shaderImageFloat32Atomics;
 			shader_atomic_float_capabilities.image_float32_atomic_add_is_supported = shader_atomic_float_features.shaderImageFloat32AtomicAdd;
+		}
+
+		if (enabled_device_extension_names.has(VK_KHR_SHADER_MAXIMAL_RECONVERGENCE_EXTENSION_NAME)) {
+			shader_maximal_reconvergence_support = maximal_reconvergence_features.shaderMaximalReconvergence;
 		}
 	}
 
@@ -1560,6 +1572,14 @@ Error RenderingDeviceDriverVulkan::_initialize_device(const LocalVector<VkDevice
 		shader_atomic_float_features.shaderImageFloat32Atomics = shader_atomic_float_capabilities.image_float32_atomics_is_supported;
 		shader_atomic_float_features.shaderImageFloat32AtomicAdd = shader_atomic_float_capabilities.image_float32_atomic_add_is_supported;
 		create_info_next = &shader_atomic_float_features;
+	}
+
+	VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR maximal_reconvergence_features = {};
+	if (shader_maximal_reconvergence_support) {
+		maximal_reconvergence_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR;
+		maximal_reconvergence_features.pNext = create_info_next;
+		maximal_reconvergence_features.shaderMaximalReconvergence = shader_maximal_reconvergence_support;
+		create_info_next = &maximal_reconvergence_features;
 	}
 
 	VkPhysicalDeviceVulkan11Features vulkan_1_1_features = {};
@@ -7618,6 +7638,8 @@ bool RenderingDeviceDriverVulkan::has_feature(Features p_feature) {
 			return (subgroup_capabilities.supported_operations & VK_SUBGROUP_FEATURE_ARITHMETIC_BIT);
 		case SUPPORTS_SHADER_SUBGROUP_BALLOT:
 			return (subgroup_capabilities.supported_operations & VK_SUBGROUP_FEATURE_BALLOT_BIT);
+		case SUPPORTS_SHADER_MAXIMAL_RECONVERGENCE:
+			return shader_maximal_reconvergence_support;
 		default:
 			return false;
 	}
