@@ -597,6 +597,7 @@ Error RenderingDeviceDriverVulkan::_initialize_device_extensions() {
 	_register_requested_device_extension(VK_NV_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME, false);
 	_register_requested_device_extension(VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME, false);
 	_register_requested_device_extension(VK_KHR_SHADER_MAXIMAL_RECONVERGENCE_EXTENSION_NAME, false);
+	_register_requested_device_extension(VK_KHR_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_EXTENSION_NAME, false);
 
 	// We don't actually use this extension, but some runtime components on some platforms
 	// can and will fill the validation layers with useless info otherwise if not enabled.
@@ -931,6 +932,7 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 		VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR compute_derivatives_features = {};
 		VkPhysicalDeviceShaderAtomicFloatFeaturesEXT shader_atomic_float_features = {};
 		VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR maximal_reconvergence_features = {};
+		VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR subgroup_uniform_control_flow_features = {};
 
 		const bool use_1_2_features = physical_device_properties.apiVersion >= VK_API_VERSION_1_2;
 		if (use_1_2_features) {
@@ -1046,6 +1048,12 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 			next_features = &maximal_reconvergence_features;
 		}
 
+		if (enabled_device_extension_names.has(VK_KHR_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_EXTENSION_NAME)) {
+			subgroup_uniform_control_flow_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_FEATURES_KHR;
+			subgroup_uniform_control_flow_features.pNext = next_features;
+			next_features = &subgroup_uniform_control_flow_features;
+		}
+
 		VkPhysicalDeviceFeatures2 device_features_2 = {};
 		device_features_2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
 		device_features_2.pNext = next_features;
@@ -1155,6 +1163,10 @@ Error RenderingDeviceDriverVulkan::_check_device_capabilities() {
 
 		if (enabled_device_extension_names.has(VK_KHR_SHADER_MAXIMAL_RECONVERGENCE_EXTENSION_NAME)) {
 			shader_maximal_reconvergence_support = maximal_reconvergence_features.shaderMaximalReconvergence;
+		}
+
+		if (enabled_device_extension_names.has(VK_KHR_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_EXTENSION_NAME)) {
+			shader_subgroup_uniform_control_flow_support = subgroup_uniform_control_flow_features.shaderSubgroupUniformControlFlow;
 		}
 	}
 
@@ -1539,6 +1551,14 @@ Error RenderingDeviceDriverVulkan::_initialize_device(const LocalVector<VkDevice
 		maximal_reconvergence_features.pNext = create_info_next;
 		maximal_reconvergence_features.shaderMaximalReconvergence = shader_maximal_reconvergence_support;
 		create_info_next = &maximal_reconvergence_features;
+	}
+
+	VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR subgroup_uniform_control_flow_features = {};
+	if (shader_subgroup_uniform_control_flow_support) {
+		subgroup_uniform_control_flow_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_FEATURES_KHR;
+		subgroup_uniform_control_flow_features.pNext = create_info_next;
+		subgroup_uniform_control_flow_features.shaderSubgroupUniformControlFlow = shader_subgroup_uniform_control_flow_support;
+		create_info_next = &subgroup_uniform_control_flow_features;
 	}
 
 	VkPhysicalDeviceVulkan11Features vulkan_1_1_features = {};
@@ -7543,6 +7563,8 @@ bool RenderingDeviceDriverVulkan::has_feature(Features p_feature) {
 			return (subgroup_capabilities.supported_operations & VK_SUBGROUP_FEATURE_BALLOT_BIT);
 		case SUPPORTS_SHADER_MAXIMAL_RECONVERGENCE:
 			return shader_maximal_reconvergence_support;
+		case SUPPORTS_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW:
+			return shader_subgroup_uniform_control_flow_support;
 		default:
 			return false;
 	}
