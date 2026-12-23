@@ -45,12 +45,15 @@ GDExtensionObjectPtr libgodot_create_godot_instance(int p_argc, char *p_argv[], 
 
 	Error err = Main::setup(p_argv[0], p_argc - 1, &p_argv[1], false);
 	if (err != OK) {
+		// `ERR_HELP` means the engine did what the arguments asked for and is done, so success.
+		os->set_exit_code(err == ERR_HELP ? EXIT_SUCCESS : EXIT_FAILURE);
 		return nullptr;
 	}
 
 	instance = memnew(GodotInstance);
 	if (!instance->initialize(p_init_func)) {
 		memdelete(instance);
+		os->set_exit_code(EXIT_FAILURE);
 		// Note: When Godot Engine supports reinitialization, clear the instance pointer here.
 		//instance = nullptr;
 		return nullptr;
@@ -67,4 +70,9 @@ void libgodot_destroy_godot_instance(GDExtensionObjectPtr p_godot_instance) {
 		instance = nullptr;
 		Main::cleanup();
 	}
+}
+
+int libgodot_exit_code() {
+	ERR_FAIL_NULL_V_MSG(os, EXIT_FAILURE, "Godot Instance didn't run.");
+	return os->get_exit_code();
 }

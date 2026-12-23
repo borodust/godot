@@ -70,6 +70,15 @@ LIBGODOT_API GDExtensionObjectPtr libgodot_create_godot_instance(int p_argc, cha
  */
 LIBGODOT_API void libgodot_destroy_godot_instance(GDExtensionObjectPtr p_godot_instance);
 
+/**
+ * @name libgodot_exit_code
+ *
+ * Gets the exit code the engine would end its own process with.
+ *
+ * @return The exit code.
+ */
+LIBGODOT_API int libgodot_exit_code();
+
 #ifdef __cplusplus
 }
 #endif // __cplusplus
